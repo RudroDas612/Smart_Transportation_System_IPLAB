@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Transport System v2 · Future City</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link rel="stylesheet" href="transport.css">
+    <style>
+        /* Toast Notification Styling */
+        #toast {
+            display: none; 
+            position: fixed; 
+            top: 20px; 
+            right: 20px; 
+            background: rgba(34, 197, 94, 0.95); 
+            color: white; 
+            padding: 16px 24px; 
+            border-radius: 12px; 
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5); 
+            z-index: 9999; 
+            font-weight: 500; 
+            backdrop-filter: blur(10px); 
+            border: 1px solid rgba(255,255,255,0.2);
+            animation: slideIn 0.3s ease-out;
+        }
+        @keyframes slideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+    </style>
+    <style>.action-link{display:block;text-align:center;margin-top:auto;padding:14px 16px;border-radius:14px;text-decoration:none;font-weight:600;background:linear-gradient(135deg,#3b82f6,#6366f1);color:white;}</style>
+</head>
+<body>
+
+<div class="background"></div>
+
+<!-- Success Toast Container -->
+<div id="toast"></div>
+
+<header>
+    <h1>Smart Mobility Dashboard</h1>
+    <p>Future City · Integrated Transport Payments · v2</p>
+</header>
+
+<section class="dashboard">
+
+    <!-- Toll Payment -->
+    <div class="glass-card">
+        <div class="icon blue">
+            <i class="fa-solid fa-road"></i>
+        </div>
+        <h2>Toll Payment</h2>
+
+        <form action="toll.php" method="POST">
+            <input type="text" name="vehicle" placeholder="Vehicle Number (e.g. MH-12-AB-1234)" required>
+            <select name="vehicleType" required>
+                <option value="" disabled selected>Select Vehicle Type</option>
+                <option value="80">Car – $80</option>
+                <option value="150">Bus – $150</option>
+                <option value="220">Truck – $220</option>
+            </select>
+            <button type="submit">
+                <i class="fa-solid fa-credit-card" style="margin-right:8px;"></i>Pay Toll
+            </button>
+        </form>
+    </div>
+
+    <!-- Fuel Bill -->
+    <div class="glass-card">
+        <div class="icon green">
+            <i class="fa-solid fa-gas-pump"></i>
+        </div>
+        <h2>Fuel Bill</h2>
+
+        <form action="fuel.php" method="POST">
+            <input type="text" name="vehicle" placeholder="Vehicle Number" required>
+            <select name="fuelType" required>
+                <option value="" disabled selected>Select Fuel Type</option>
+                <option value="1.4">Petrol – $1.4/L</option>
+                <option value="1.1">Diesel – $1.1/L</option>
+                <option value="0.9">Electric Charge – $0.9/kWh</option>
+            </select>
+            <input type="number" step="0.1" name="quantity" placeholder="Enter Quantity (L or kWh)" required>
+            <button type="submit">
+                <i class="fa-solid fa-receipt" style="margin-right:8px;"></i>Generate Bill
+            </button>
+        </form>
+    </div>
+
+    <!-- Smart Parking -->
+    <div class="glass-card">
+        <div class="icon purple">
+            <i class="fa-solid fa-square-parking"></i>
+        </div>
+        <h2>Smart Parking</h2>
+
+        <form action="parking.php" method="POST">
+            <input type="text" name="vehicle" placeholder="Vehicle Number" required>
+            <input type="number" name="hours" placeholder="Parking Hours" min="1" step="1" required>
+            <button type="submit">
+                <i class="fa-solid fa-calendar-check" style="margin-right:8px;"></i>Reserve Parking
+            </button>
+        </form>
+    </div>
+
+    <!-- Register Vehicle -->
+    <div class="glass-card">
+        <div class="icon blue">
+            <i class="fa-solid fa-car"></i>
+        </div>
+        <h2>Register Vehicle</h2>
+
+        <form action="vehicles.php" method="POST">
+            <input type="text" name="vehicle_number" placeholder="Vehicle Number" required>
+            <input type="text" name="owner_name" placeholder="Owner Name" required>
+            <select name="vehicle_type" required>
+                <option value="" disabled selected>Vehicle Type</option>
+                <option value="Car">Car</option>
+                <option value="Bus">Bus</option>
+                <option value="Truck">Truck</option>
+                <option value="Bike">Bike</option>
+            </select>
+            <select name="fuel_type" required>
+                <option value="" disabled selected>Fuel Type</option>
+                <option value="Petrol">Petrol</option>
+                <option value="Diesel">Diesel</option>
+                <option value="Electric">Electric</option>
+            </select>
+            <button type="submit">
+                <i class="fa-solid fa-plus" style="margin-right:8px;"></i>Register Vehicle
+            </button>
+        </form>
+    </div>
+
+    <!-- Wallet Recharge -->
+    <div class="glass-card">
+        <div class="icon green"><i class="fa-solid fa-wallet"></i></div>
+        <h2>Recharge Vehicle Wallet</h2>
+        <form action="recharge.php" method="POST">
+            <input type="text" name="vehicle" placeholder="Registered Vehicle Number" required>
+            <input type="number" name="amount" min="1" step="0.01" placeholder="Recharge Amount" required>
+            <button type="submit">Load Balance</button>
+        </form>
+    </div>
+
+    <!-- Vehicle Payment Reports -->
+    <div class="glass-card">
+        <div class="icon purple"><i class="fa-solid fa-file-invoice-dollar"></i></div>
+        <h2>Vehicle Payment Details</h2>
+        <p style="color:#cbd5e1; margin-bottom:20px; font-weight:300;">View each vehicle's toll, parking and fuel payments, unpaid bills and total expenses.</p>
+        <a class="action-link" href="vehicle_reports.php">View Vehicle Reports</a>
+    </div>
+
+    <!-- View All Transactions -->
+    <div class="glass-card">
+        <div class="icon green">
+            <i class="fa-solid fa-list"></i>
+        </div>
+        <h2>Transaction History</h2>
+
+        <p style="color:#cbd5e1; margin-bottom:20px; font-weight:300;">
+            View all toll, fuel, and parking transactions recorded in the system.
+        </p>
+
+        <form action="transactions.php" method="GET">
+            <button type="submit" style="margin-top:auto;">
+                <i class="fa-solid fa-eye" style="margin-right:8px;"></i>View All Transactions
+            </button>
+        </form>
+    </div>
+
+</section>
+
+<footer>
+    <p>© 2026 Smart Mobility Dashboard · Future City Project · v2</p>
+</footer>
+
+<!-- Success Message Logic -->
+<script>
+    // Get the URL
+    const url = window.location.href;
+    
+    // If the URL has 'msg=' in it...
+    if (url.includes('msg=')) {
+        // Extract the message (everything after 'msg=' and before any '&')
+        let message = url.split('msg=')[1].split('&')[0];
+        
+        // Replace + signs with spaces
+        message = message.replace(/\+/g, ' ');
+
+        // Show the popup
+        const toast = document.getElementById('toast');
+        toast.innerHTML = "✅ " + message;
+        toast.style.display = 'block';
+
+        // Hide it after 4 seconds
+        setTimeout(function() {
+            toast.style.display = 'none';
+        }, 4000);
+        
+        // Clean the URL
+        window.history.replaceState({}, document.title, window.location.pathname);
+    }
+</script>
+
+</body>
+</html>
