@@ -1,0 +1,18 @@
+<?php
+require 'db.php';
+$sql = "SELECT t.*, COALESCE(v.route_crossings,0) AS route_crossings,
+        (SELECT COUNT(*) FROM transactions p WHERE p.vehicle_number=t.vehicle_number
+          AND p.transaction_type IN ('Toll','Parking','Fuel') AND p.payment_status='Paid') AS total_payments
+        FROM transactions t LEFT JOIN vehicles v ON v.vehicle_number=t.vehicle_number
+        ORDER BY t.created_at DESC, t.id DESC";
+$result = mysqli_query($conn, $sql);
+?>
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>All Transactions · Smart Transport</title><link rel="stylesheet" href="transport.css"><style>
+.table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;margin-top:15px;min-width:1050px}th,td{padding:12px 14px;text-align:left;border-bottom:1px solid rgba(255,255,255,.1);white-space:nowrap}th{background:rgba(99,102,241,.3)}tr:hover{background:rgba(255,255,255,.05)}.badge{display:inline-block;padding:4px 12px;border-radius:50px;font-size:.8rem;font-weight:500}.badge-toll{background:#2563eb55;color:#93c5fd}.badge-fuel{background:#22c55e55;color:#86efac}.badge-parking{background:#9333ea55;color:#c4b5fd}.badge-vehicle{background:#f59e0b55;color:#fcd34d}.badge-paid{color:#86efac}.badge-unpaid{color:#fca5a5}.metric{font-weight:600;color:#a5b4fc}.navlinks{display:flex;gap:20px;flex-wrap:wrap;margin-top:25px}.navlinks a{color:#93c5fd;text-decoration:none}
+</style></head><body><div class="background"></div><header><h1>Transaction History</h1><p>All toll, fuel & parking records</p></header>
+<section class="dashboard" style="grid-template-columns:1fr"><div class="glass-card"><div class="icon green"><i class="fa-solid fa-list"></i></div><h2>All Transactions</h2>
+<div class="table-wrap"><table><thead><tr><th>#</th><th>Type</th><th>Vehicle</th><th>Amount</th><th>Payment Status</th><th>Reference</th><th>Date</th><th>Route Crossings</th><th>Total Payments</th></tr></thead><tbody>
+<?php if ($result && mysqli_num_rows($result)>0): while($row=mysqli_fetch_assoc($result)): ?>
+<tr><td><?= (int)$row['id'] ?></td><td><span class="badge badge-<?= $row['transaction_type']==='Fuel'?'fuel':($row['transaction_type']==='Parking'?'parking':($row['transaction_type']==='Vehicle Registration'?'vehicle':'toll')) ?>"><?= htmlspecialchars($row['transaction_type']) ?></span></td><td><?= htmlspecialchars($row['vehicle_number'] ?? '—') ?></td><td><?= (float)$row['amount']>0?'$'.money($row['amount']):'—' ?></td><td class="<?= $row['payment_status']==='Paid'?'badge-paid':'badge-unpaid' ?>"><?= htmlspecialchars($row['payment_status']) ?></td><td><?= htmlspecialchars($row['reference_id'] ?? '—') ?></td><td><?= htmlspecialchars($row['created_at']) ?></td><td class="metric"><?= ($row['vehicle_number'] && in_array($row['transaction_type'], ['Toll','Parking','Fuel'])) ? (int)$row['route_crossings'] : '—' ?></td><td class="metric"><?= ($row['vehicle_number'] && in_array($row['transaction_type'], ['Toll','Parking','Fuel'])) ? (int)$row['total_payments'] : '—' ?></td></tr>
+<?php endwhile; else: ?><tr><td colspan="9">No transactions recorded yet.</td></tr><?php endif; ?></tbody></table></div>
+<div class="navlinks"><a href="index.html">← Back to Dashboard</a><a href="vehicle_reports.php">View Vehicle Payment Details →</a></div></div></section><footer>© 2026 Smart Mobility Dashboard · Future City Project</footer></body></html>
